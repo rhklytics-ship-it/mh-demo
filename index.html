@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M&amp;H Technical Services – AI Booking Assistant Demo by RHKLytics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=DM+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Custom demo for M&H Technical Services: M&H navy + RHKLytics teal/amber accents */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f8fc,#0c131b);--card:light-dark(#ffffff,#131d28);--ink:light-dark(#0f2236,#e9f1f8);--mute:light-dark(#5a6d80,#9fb2c4);
+--line:light-dark(#dbe6ef,#24364a);--pri:light-dark(#0a2540,#3f7fbf);--soft:light-dark(#e8f3fa,#182736);--acc:#0E7C86;--sun:#F5A623;--ok:#15803d;--bad:#c62828;--warn:#b26a00}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'DM Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;font-weight:700;line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer}input,select{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{background:var(--pri);color:#fff;padding:14px max(4vw,16px) 0;border-bottom:4px solid var(--acc)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+.brand{display:flex;gap:12px;align-items:center;padding-bottom:12px}
+.brand h1{font-size:clamp(28px,4vw,40px)}.brand h1 span{color:var(--sun)}.brand p{margin:0;color:#cfe0f0;font-size:14px;font-weight:600}
+.tabs{display:flex;gap:4px}
+.tabs button{background:transparent;color:#cfe0f0;border:0;padding:12px 18px;border-radius:12px 12px 0 0;font-weight:800}
+.tabs button[aria-selected=true]{background:var(--acc);color:#fff}
+.demo-note{max-width:1240px;margin:12px auto 0;padding:0 max(4vw,16px);font-size:13px;color:var(--mute)}
+main{max-width:1240px;margin:auto;padding:16px max(4vw,16px) 48px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:24px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px -20px #123b6366}
+.chat{display:flex;flex-direction:column;height:min(78vh,760px);min-height:520px}
+.chat-head{display:flex;gap:12px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.av{width:42px;height:42px;border-radius:50%;background:var(--acc);display:grid;place-items:center;flex:none}
+.chat-head b{display:block}.chat-head small{color:var(--ok);font-weight:800}
+.log{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:min(590px,92%);padding:10px 14px;border-radius:16px;animation:in .25s ease-out}
+.msg.bot{background:var(--soft);border-top-left-radius:4px;align-self:flex-start}
+.msg.me{background:var(--pri);color:#fff;border-top-right-radius:4px;align-self:flex-end}
+.msg.upd{border-left:4px solid var(--acc)}
+.msg p{margin:0 0 6px}.msg p:last-child{margin:0}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.msg{animation:none}}
+.w{margin-top:8px}.w.done{opacity:.55;pointer-events:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{background:var(--card);color:var(--ink);border:1.5px solid var(--acc);border-radius:999px;padding:8px 14px;min-height:40px;font-weight:600;font-size:14px}
+.chip:hover,.chip.on{background:var(--acc);color:#fff}.chip small{font-weight:400;opacity:.85}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;padding:4px 2px}
+.cc{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;text-align:left;color:var(--ink)}
+.cc:hover:not(:disabled){border-color:var(--acc)}.cc b{display:block;font-size:15px}.cc span{font-size:12.5px;color:var(--mute);display:block;line-height:1.35}
+.cc em{font-style:normal;font-weight:800;color:var(--acc);display:block;margin-top:6px}.cc:disabled{opacity:.5;cursor:not-allowed}
+.cl{display:flex;gap:10px;align-items:center}.cl .face{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;flex:none}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:8px}
+.cal .wd{font-size:12px;text-align:center;color:var(--mute);font-weight:800}
+.day{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 2px;text-align:center;min-height:54px;line-height:1.15}
+.day b{display:block;font-size:16px}.day small{font-size:11px;color:var(--ok);font-weight:800}
+.day:hover:not(:disabled){border-color:var(--acc)}
+.day:disabled{opacity:.6;cursor:not-allowed;background:repeating-linear-gradient(135deg,transparent 0 6px,var(--line) 6px 7px)}.day:disabled small{color:var(--bad)}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.slot{border:1.5px solid var(--acc);background:var(--card);color:var(--ink);border-radius:12px;padding:10px;text-align:left;min-height:52px}
+.slot small{display:block;color:var(--ok);font-weight:800}.slot:disabled{border-color:var(--line);opacity:.6;cursor:not-allowed}.slot:disabled small{color:var(--bad)}
+.form{display:grid;gap:8px;margin-top:8px}
+.form input{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:800;min-height:46px}
+.btn:hover{filter:brightness(1.06)}.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.dark{background:var(--pri)}
+.compose{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.compose input{flex:1;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.box{padding:18px;position:sticky;top:12px}.box h2{font-size:26px}
+.pic{display:grid;place-items:center;background:var(--soft);border-radius:14px;margin:12px 0;padding:10px}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:14px}
+dt{color:var(--mute)}dd{margin:0;text-align:right;overflow-wrap:anywhere}
+.scope{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;font-size:12.5px}
+.scope ul{margin:4px 0 0;padding:0;list-style:none}.scope li{margin:3px 0;padding-left:18px;position:relative;line-height:1.3}
+.scope .y li::before{content:'✓';position:absolute;left:0;color:var(--ok);font-weight:800}.scope .n li::before{content:'✕';position:absolute;left:0;color:var(--bad);font-weight:800}
+.scope b{font-size:13px}
+@media(max-width:420px){.scope{grid-template-columns:1fr}}
+.lines{border-top:1px dashed var(--line);margin-top:12px;padding-top:10px;font-size:14px}
+.lines div{display:flex;justify-content:space-between;gap:8px}.lines span:last-child{white-space:nowrap}
+.total{font-size:20px;font-weight:800;border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+.hold{margin-top:12px;padding:8px 10px;border-radius:10px;background:light-dark(#fff8d6,#33300f);font-size:13px;font-weight:800}
+.how{margin-top:16px;padding:16px 18px;font-size:14px}.how h3{font-size:20px;margin-bottom:6px}.how ul{margin:0;padding-left:18px}.how li{margin:5px 0}.how .pain{color:var(--mute);font-style:italic}
+.empty{color:var(--mute);font-size:14px}
+.rcpt{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:8px;font-size:14px}
+.rcpt .ref{font-size:24px;font-family:Outfit,sans-serif;font-weight:700;color:var(--acc)}
+.wa{white-space:pre-wrap;background:light-dark(#e7f8ec,#16301f);border-radius:10px;padding:10px;font-size:13px;margin-top:8px}
+.tl{display:flex;gap:4px;margin:10px 0}.tl div{flex:1;text-align:center;font-size:11px;color:var(--mute);font-weight:800}
+.tl i{display:block;height:6px;border-radius:3px;background:var(--line);margin-bottom:4px}.tl .on i{background:var(--acc)}.tl .on{color:var(--ink)}
+.alert{border:2px solid var(--warn);border-radius:12px;padding:10px;margin-top:8px;background:light-dark(#fff7e8,#2e2410)}
+.modal{position:fixed;inset:0;background:#07121ccc;display:none;place-items:center;padding:16px;z-index:9}.modal.on{display:grid}
+.pay{background:var(--card);color:var(--ink);border-radius:18px;width:min(440px,100%);padding:22px;max-height:94vh;overflow:auto}
+.pay h3{font-size:26px}.amt{font-size:30px;font-weight:800;margin:6px 0 4px}
+.test{background:light-dark(#eef4ff,#1b2538);border-radius:10px;padding:10px;font-size:13px;margin:10px 0 12px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.err{color:var(--bad);font-weight:800;font-size:14px;min-height:20px}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid #fff8;border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-4px;margin-right:8px}
+@keyframes sp{to{transform:rotate(1turn)}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{padding:14px 16px}.kpi span{font-size:13px;color:var(--mute)}.kpi b{display:block;font-size:clamp(24px,3vw,32px);font-family:Outfit,sans-serif}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+@media(max-width:900px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+.sec{padding:16px 18px;margin-bottom:16px}.sec h3{font-size:22px;margin-bottom:10px}
+.sched{display:grid;grid-template-columns:90px repeat(12,minmax(0,1fr));gap:2px;font-size:12px;align-items:center}
+.sched .h{color:var(--mute);text-align:center;font-weight:800}.sched .nm{font-weight:800}
+.sched .c{height:28px;background:var(--soft);border-radius:4px}.sched .b{background:var(--acc);color:#fff;border-radius:6px;height:28px;padding:5px 6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:800}
+.sched .b.r{background:var(--pri)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:800}td.n{text-align:right;white-space:nowrap}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:800;background:#d9f2e3;color:#1d6b40;white-space:nowrap}
+.tag.w{background:#ffe9c7;color:#8a4b00}.tag.g{background:#e2eaf1;color:#2c4257}.tag.c{background:#f6d5d1;color:#8d2a20}.tag.l{background:#dceeff;color:#123b63}
+.mini{background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:5px 9px;font-size:13px;margin:2px 0}
+.mini.a{background:var(--acc);border-color:var(--acc);color:#fff}.mini.x{border-color:var(--warn);color:var(--warn)}
+.set label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0;font-size:14px}
+.set input[type=number],.set input[type=date]{padding:8px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}.set input[type=number]{width:84px}
+.blk{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.scroll{overflow-x:auto}
+[hidden]{display:none!important}
+@media(max-width:600px){table{font-size:13px}.slots{grid-template-columns:repeat(2,minmax(0,1fr))}.sched{grid-template-columns:70px repeat(12,minmax(16px,1fr))}.sched .b{font-size:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand">
+      <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="12" fill="#fff"/><text x="24" y="30" text-anchor="middle" font-family="Outfit,Arial,sans-serif" font-weight="700" font-size="17" fill="#0a2540">M&amp;H</text></svg>
+      <div><h1>M&amp;H <span>Technical Services</span></h1><p>AI booking assistant for cleaning &amp; maintenance · Arabic &amp; English, 24/7</p></div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tabC" aria-selected="true">Customer view</button>
+      <button role="tab" id="tabD" aria-selected="false">Operations dashboard</button>
+    </div>
+  </div>
+</header>
+<p class="demo-note"><b>Custom demo prepared by RHKLytics for M&amp;H Technical Services.</b> Hourly cleaning (from AED 40/hr), deep cleaning (from AED 200), sofa, carpet, water tank and AC prices come from m-hservices.com. Deep-clean sizes, add-ons, materials, cleaner names and all bookings are sample data that M&amp;H would replace with its own. Card payments are in test mode and everything is saved in this browser only. The live version also replies in Arabic.</p>
+
+<main>
+<section id="viewC">
+  <div class="grid">
+    <div class="panel chat">
+      <div class="chat-head"><div class="av"><svg width="24" height="24" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 6l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#fff"/></svg></div><div><b>Noor · M&amp;H assistant</b><small>Online · replies instantly, 24/7</small></div></div>
+      <div class="log" id="log" aria-live="polite"></div>
+      <form class="compose" id="compose">
+        <input id="txt" autocomplete="off" placeholder="e.g. Deep clean for a 2 bedroom in Marina next Tuesday, or AC service" aria-label="Message">
+        <button class="btn" type="submit">Send</button>
+      </form>
+    </div>
+    <aside>
+      <div class="panel box" id="box"></div>
+      <div class="panel how">
+        <h3>M&amp;H pain points this fixes</h3>
+        <p class="empty" style="margin:0 0 6px">From m-hservices.com and M&amp;H's Google reviews</p>
+        <ul>
+          <li><span class="pain">Weekly booking missed, then no reply for days</span> → recurring visits are locked in the cleaner's diary. If nobody checks in, the manager is alerted and the customer is told straight away.</li>
+          <li><span class="pain">Asked for a manager, heard nothing</span> → "Talk to a manager" opens a ticket with a 30-minute callback timer on the dashboard.</li>
+          <li><span class="pain">Customers ask for their cleaner by name</span> → they pick their cleaner, and she is locked to the booking.</li>
+          <li><span class="pain">Booking only by WhatsApp or phone, in working hours; many services "on quote"</span> → instant prices and bookings 24/7. Photo quote requests go straight to the team.</li>
+          <li><span class="pain">Unhappy reviews posted before M&amp;H can fix things</span> → after every job, happy customers are sent to Google. Unhappy ones reach the manager privately first.</li>
+          <li><span class="pain">PREVIA contracts are hard to promote</span> → the assistant offers PREVIA after every AC job.</li>
+          <li><b>Try:</b> type <b>track MH-20114</b>, tap <b>AC, water tank &amp; repairs</b>, or <b>Talk to a manager</b>. In the dashboard, press <b>Simulate missed visit</b>.</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section id="viewD" hidden>
+  <div class="kpis" id="kpis"></div>
+  <div class="dgrid">
+    <div>
+      <div class="panel sec">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0">Cleaner schedule</h3><input type="date" id="sDay" class="mini" style="padding:6px"></div>
+        <div class="scroll"><div class="sched" id="sched"></div></div>
+        <p class="empty" style="margin:8px 0 0">Navy blocks are recurring customers. Requested cleaners are locked to the booking.</p>
+      </div>
+      <div class="panel sec">
+        <h3>Jobs · today and tomorrow</h3>
+        <div class="scroll"><table id="jobs"></table></div>
+      </div>
+      <div class="panel sec">
+        <h3>Manager escalations &amp; missed-visit alerts</h3>
+        <div id="escs"></div>
+      </div>
+      <div class="panel sec">
+        <h3>Quote &amp; service requests <small class="empty" style="font-weight:400">(AC, water tank, sofa, carpet, maintenance)</small></h3>
+        <div class="scroll"><table id="reqs"></table></div>
+      </div>
+      <div class="panel sec">
+        <h3>Customer issues</h3>
+        <div id="issues"></div>
+      </div>
+      <div class="panel sec">
+        <h3>Reviews after each job</h3>
+        <div id="revs"></div>
+      </div>
+    </div>
+    <div>
+      <div class="panel sec set">
+        <h3>Booking rules</h3>
+        <label>Minimum notice (hours) <input type="number" id="sLead" min="0" max="240"></label>
+        <label>Last finish time (24h) <input type="number" id="sEnd" min="12" max="23"></label>
+        <p class="empty" style="margin:4px 0 10px">Availability comes from each cleaner's own diary, so a slot is only offered if a real person is free.</p>
+        <b style="font-size:14px">Close a day</b>
+        <div style="display:flex;gap:8px;margin-top:6px"><input type="date" id="bDate" class="mini" style="flex:1;padding:8px"><button class="mini" id="bAdd">Close day</button></div>
+        <div class="blk" id="blk"></div>
+      </div>
+      <div class="panel sec">
+        <h3>Demo controls</h3>
+        <p class="empty" style="margin-top:0">Reset restores the sample diary, including a clean in progress today.</p>
+        <button class="btn dark" id="simMiss" style="margin-bottom:8px">Simulate missed weekly visit</button><br>
+        <button class="btn ghost" id="reset">Reset demo data</button>
+        <button class="mini" id="csv" hidden>Export bookings CSV</button><p class="empty" style="margin:10px 0 0">The live version exports bookings to Excel any day, for any date range.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<p class="demo-note" style="text-align:center;margin-top:24px;font-weight:800;letter-spacing:3px;color:var(--acc)">PREPARED BY RHKLYTICS · AI SOLUTIONS · info@rhklytics.com</p>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="payT">
+  <form class="pay" id="payF" novalidate>
+    <h3 id="payT">Secure your booking</h3>
+    <div class="amt" id="payAmt"></div>
+    <p style="margin:0;font-size:14px"><b>Nothing is charged now.</b> We place a hold on your card and charge it only after you approve the finished clean, or after 24 hours if you don't reply.</p>
+    <div class="test"><b>Test mode.</b> Approved: 4242 4242 4242 4242 · Declined: 4000 0000 0000 0002 · any future expiry and 3-digit CVC.</div>
+    <div class="form">
+      <input id="cName" placeholder="Name on card" autocomplete="cc-name">
+      <input id="cNum" placeholder="Card number" inputmode="numeric" autocomplete="cc-number" maxlength="23">
+      <div class="row2"><input id="cExp" placeholder="MM / YY" inputmode="numeric" maxlength="7"><input id="cCvc" placeholder="CVC" inputmode="numeric" maxlength="4"></div>
+      <div class="err" id="payErr"></div>
+      <button class="btn" id="payBtn" type="submit">Authorise card</button>
+      <button class="btn ghost" id="payX" type="button">Cancel</button>
+    </div>
+  </form>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const AED=n=>'AED '+Math.round(n).toLocaleString('en-US');
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const dlabel=s=>new Date(s+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const wdname=s=>new Date(s+'T00:00').toLocaleDateString('en-GB',{weekday:'long'});
+const hl=h=>{const hh=Math.floor(h),m=Math.round((h-hh)*60);return (hh%12||12)+(m?':'+pad(m):'')+(hh<12?' am':' pm')};
+const tnow=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+
+/* ---------- catalogue (sample) ---------- */
+const RATE=40,MATS=10; /* RATE from m-hservices.com; MATS is a sample */
+const SIZES=[['studio','Studio',200,4,2],['1br','1 bedroom',350,5,2],['2br','2 bedroom',500,6,2],['3br','3 bedroom apartment',700,6,3],['v3','3 bedroom villa',950,7,3],['v4','4+ bedroom villa',1250,8,4]]; /* from AED 200 per M&H; size prices are samples */
+const SZ=Object.fromEntries(SIZES.map(s=>[s[0],{name:s[1],p:s[2],hrs:s[3],team:s[4]}]));
+const SERVICES={
+ regular:{name:'Residential cleaning',sub:'Hourly, from AED 40/hr',re:/regular|weekly|maid|hourly|normal clean|general clean|cleaner for \d/,
+  inc:['Dusting all reachable surfaces','Vacuum and mop all floors','Kitchen counters, hob and outside of appliances','Bathrooms: toilet, sink, shower, mirrors','Making beds and tidying up','Taking out the rubbish'],
+  exc:['Inside oven, fridge or cupboards (add-on)','Interior windows (add-on)','Walls, ceilings, exterior windows','Moving heavy furniture'],
+  add:[['oven','Inside oven',75],['fridge','Inside fridge',50],['win','Interior windows',100],['balc','Balcony',60],['iron','Ironing, 1 hour',45]]},
+ deep:{name:'Deep cleaning',sub:'From AED 200, fixed by home size',re:/deep/,
+  inc:['Everything in regular cleaning','Inside empty cupboards and wardrobes','Behind and under movable furniture','Bathroom descale and grout scrub','Kitchen degrease, inside oven and fridge','Skirting, doors, switches, interior windows'],
+  exc:['Sofa and carpet shampoo (add-on)','Exterior windows','Stain or paint repair','Pest control'],
+  add:[['sofa','Sofa shampoo, 3 seats',75],['carpet','Carpet clean, up to 10 m²',100],['balc','Balcony',60],['ac','AC maintenance, 1 unit',250]]},
+ move:{name:'Move-in / move-out deep clean',sub:'Empty home, deposit-ready',re:/move|moving|end of tenancy|handover|deposit/,
+  inc:['Full deep clean of the empty home','Inside all cupboards, oven and fridge','Balcony and windows inside','Limescale and grease removal','Check against the landlord handover list'],
+  exc:['Sofa and carpet shampoo (add-on)','Exterior windows','Paint touch-ups','Rubbish removal over 2 bags'],
+  add:[['sofa','Sofa shampoo, 3 seats',75],['carpet','Carpet clean, up to 10 m²',100],['ac','AC maintenance, 1 unit',250]]}};
+const MOVE_X=1;
+const FREQ=[['once','One time',0],['weekly','Every week',.10],['biweekly','Every 2 weeks',.05]];
+const FQ=Object.fromEntries(FREQ.map(f=>[f[0],f]));
+const CLEANERS=[
+ {id:'grace',name:'Grace',from:'Philippines',lang:'English, Tagalog',rate:4.9,jobs:612,col:'#1fb5a9',tag:'Deep-clean specialist'},
+ {id:'amina',name:'Amina',from:'Kenya',lang:'English, Swahili',rate:4.8,jobs:488,col:'#123b63',tag:'Pet-friendly homes'},
+ {id:'priya',name:'Priya',from:'India',lang:'English, Hindi, Malayalam',rate:4.9,jobs:530,col:'#c2185b',tag:'Kitchens and ovens'},
+ {id:'fatou',name:'Fatou',from:'Senegal',lang:'French, English, Arabic',rate:4.7,jobs:301,col:'#7b5ea7',tag:'Move-out handovers'},
+ {id:'rina',name:'Rina',from:'Indonesia',lang:'English, Bahasa',rate:4.8,jobs:402,col:'#e07a1f',tag:'Ironing and organising'},
+ {id:'joy',name:'Joy',from:'Philippines',lang:'English, Tagalog',rate:4.9,jobs:275,col:'#2e7d32',tag:'Villas'}];
+const CN=Object.fromEntries(CLEANERS.map(c=>[c.id,c]));
+const AREAS=['Dubai Marina / JBR / JLT','Palm Jumeirah','Downtown / DIFC / Business Bay','Emirates Hills / The Springs','Arabian Ranches / Motor City','Jumeirah / Umm Suqeim','JVC / Al Barsha','Mirdif / Festival City'];
+const AREX=[['Dubai Marina / JBR / JLT',/marina|jbr|jlt/],['Palm Jumeirah',/palm/],['Downtown / DIFC / Business Bay',/downtown|business bay|difc/],['Emirates Hills / The Springs',/emirates hills|springs|meadows|lakes/],['JVC / Al Barsha',/jvc|jvt|barsha|tecom/],['Arabian Ranches / Motor City',/ranches|motor city|sports city|damac/],['Jumeirah / Umm Suqeim',/jumeirah|umm suqeim|al safa|al wasl/],['Mirdif / Festival City',/mirdif|festival|rashidiya/]];
+const STARTS=[8,9,10,11,12,13,14,15,16];
+const STEPS=[['booked','Booked'],['onway','On the way'],['cleaning','Cleaning'],['review','Your approval'],['done','Done']];
+const SIDX=Object.fromEntries(STEPS.map((s,i)=>[s[0],i]));
+
+/* ---------- storage ---------- */
+const KEY='rhk-mh-demo-v1';
+let db;
+function seed(){
+  const s={v:1,settings:{leadHours:12,endHour:20,blocked:[ymd(addDays(today0(),10))]},bookings:[],holds:[],issues:[],reqs:[],escs:[],revs:[]};
+  s.reqs.push({ref:'MH-Q-3107',t:'07:42',date:ymd(today0()),name:'Daniel P.',phone:'+971 55 214 8830',svc:'Plumbing',detail:'Kitchen sink leaking under the cabinet. Photo attached.',est:null,when:'Urgent (today)',area:'Dubai Marina / JBR / JLT',state:'new',created:Date.now()-38*60e3,sample:true});
+  s.reqs.push({ref:'MH-Q-3102',t:'Yesterday 23:10',date:ymd(addDays(today0(),-1)),name:'Aisha K.',phone:'+971 50 771 0293',svc:'AC maintenance',detail:'3 AC units, weak cooling in master bedroom',est:750,when:'This week · Morning',area:'Arabian Ranches / Motor City',state:'booked',created:Date.now()-20*3600e3,sample:true,previa:true});
+  s.revs.push({ref:'MH-20079',name:'Hannah W.',stars:5,t:'Yesterday',route:'Sent to Google review page',sample:true});
+  s.revs.push({ref:'MH-20086',name:'Tom B.',stars:3,t:'Yesterday',route:'Sent privately to the manager · called back in 22 min',sample:true});
+  const names=['Hannah W.','Khalid M.','Sofia R.','Arjun K.','Layla H.','Tom B.','Mei L.','Omar F.','Julia S.','Reem A.'];
+  const jobs=[[0,'grace',9,'deep','2br'],[0,'amina',8,'regular',null,4,1,'weekly'],[0,'priya',13,'regular',null,3,1,'biweekly'],[0,'joy',10,'move','v3'],
+    [1,'amina',10,'regular',null,4,1,'once'],[1,'grace',8,'regular',null,3,1,'weekly'],[1,'rina',12,'regular',null,4,1,'weekly'],[1,'fatou',9,'move','1br'],
+    [2,'grace',9,'deep','3br'],[2,'priya',8,'regular',null,5,1,'weekly'],[2,'joy',14,'regular',null,3,1,'once'],[3,'amina',9,'deep','studio'],[3,'rina',13,'regular',null,4,1,'weekly'],
+    [4,'grace',10,'regular',null,4,1,'weekly'],[5,'priya',9,'deep','v4'],[6,'fatou',8,'regular',null,3,1,'once'],[-3,'grace',9,'deep','2br']];
+  const liveStart=Math.max(8,Math.min(15,new Date().getHours()-1));
+  const clash=(c,date,st,d)=>s.bookings.some(b=>b.date===date&&b.cleaners.includes(c)&&st<b.start+dur(b)+1&&b.start<st+d+1);
+  jobs.forEach(([off,cl,st,svc,size,hrs,n,fq],i)=>{if(i===2)st=liveStart;const o={service:svc,size,hours:hrs,team:n||(size?SZ[size].team:1),mats:true,freq:fq||'once',addons:[]};
+    const date=ymd(addDays(today0(),off)),d=dur(o);if(clash(cl,date,st,d))return;
+    const team=[cl];
+    s.bookings.push({ref:'MH-'+(20100+i*7),sample:true,created:Date.now()-86400e3*(3+i%4),name:names[i%names.length],phone:'+971 50 '+(3000000+i*5419).toString().slice(0,7),...o,area:AREAS[i%8],address:'Sample address',
+      date,start:st,cleaners:team,requested:i%3!==1?cl:'',status:off<0?'done':'booked',paid:off<0,checks:null,log:[{t:'',m:'Booking confirmed'}]})});
+  s.bookings.forEach(b=>{const d=dur(b);CLEANERS.map(c=>c.id).filter(x=>!b.cleaners.includes(x)).forEach(x=>{if(b.cleaners.length<b.team&&!clash(x,b.date,b.start,d))b.cleaners.push(x)});b.team=b.cleaners.length});
+  // live job for the demo (MH-20114 is today, Priya, regular)
+  const j=s.bookings.find(b=>b.ref==='MH-20114');if(j)Object.assign(j,{name:'Sofia R.',status:'cleaning',requested:'priya',addons:['oven'],
+    log:[{t:'08:00',m:'Booking confirmed'},{t:'',m:'Priya is on the way'},{t:'',m:'Priya has arrived and started cleaning. Checklist: 7 items.'}]});
+  return s}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1){s.reqs=s.reqs||[];s.escs=s.escs||[];s.revs=s.revs||[];return s}}catch(e){}return null}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
+
+/* ---------- pricing & duration ---------- */
+function dur(o){if(o.service==='regular')return o.hours||0;if(o.size)return SZ[o.size].hrs;return 0}
+function teamSize(o){return o.service==='regular'?(o.team||1):(o.size?SZ[o.size].team:1)}
+function addonList(o){return (SERVICES[o.service]?.add||[]).filter(a=>(o.addons||[]).includes(a[0]))}
+function quote(o){if(!o.service)return null;let base;
+  if(o.service==='regular'){if(!o.hours||!o.team)return null;base=o.hours*o.team*RATE+(o.mats?o.hours*o.team*MATS:0)}
+  else{if(!o.size)return null;base=Math.round(SZ[o.size].p*(o.service==='move'?MOVE_X:1)/5)*5}
+  const add=addonList(o).reduce((a,x)=>a+x[2],0);const disc=o.service==='regular'?Math.round(base*(FQ[o.freq]?.[2]||0)):0;return{base,add,disc,total:base+add-disc}}
+function priceLines(o){const q=quote(o);if(!q)return'';const s=SERVICES[o.service];
+  return `<div><span>${o.service==='regular'?`${o.hours} h × ${o.team} cleaner${o.team>1?'s':''}${o.mats?' + materials':''}`:esc(s.name)+' · '+esc(SZ[o.size].name)}</span><span>${AED(q.base)}</span></div>`+
+   addonList(o).map(a=>`<div><span>+ ${esc(a[1])}</span><span>${AED(a[2])}</span></div>`).join('')+(q.disc?`<div><span>${esc(FQ[o.freq][1])} discount</span><span>−${AED(q.disc)}</span></div>`:'')+
+   `<div class="total"><span>Total${o.freq&&o.freq!=='once'&&o.service==='regular'?' per visit':''}</span><span>${AED(q.total)}</span></div>`}
+function scopeHtml(o){const s=SERVICES[o.service];if(!s)return'';const ads=addonList(o).map(a=>a[1]);
+  return `<div class="scope"><div class="y"><b>Included</b><ul>${[...s.inc,...ads].map(i=>'<li>'+esc(i)+'</li>').join('')}</ul></div><div class="n"><b>Not included</b><ul>${s.exc.filter(e=>!ads.some(a=>e.toLowerCase().startsWith(a.toLowerCase().split(',')[0].toLowerCase()))).map(i=>'<li>'+esc(i)+'</li>').join('')}</ul></div></div>`}
+
+/* ---------- cleaner availability ---------- */
+function busy(cid,date,start,d,exHold){const end=start+d;
+  return db.bookings.some(b=>b.status!=='cancelled'&&b.date===date&&b.cleaners.includes(cid)&&start<b.start+dur(b)+1&&b.start<end+1)||
+    db.holds.some(h=>h.id!==exHold&&h.exp>Date.now()&&h.date===date&&h.cleaners.includes(cid)&&start<h.start+h.d+1&&h.start<end+1)}
+function freeCleaners(date,start,d,ex){if(start+d>db.settings.endHour)return[];return CLEANERS.filter(c=>!busy(c.id,date,start,d,ex)).map(c=>c.id)}
+function tooSoon(date,start){const t=new Date(date+'T00:00');t.setHours(start);return t-Date.now()<db.settings.leadHours*3600e3}
+function startsOpen(date,o,ex){const d=dur(o),n=teamSize(o);return STARTS.filter(h=>!tooSoon(date,h)&&freeCleaners(date,h,d,ex).length>=n&&(!o.pref||freeCleaners(date,h,d,ex).includes(o.pref)))}
+function dayState(date,o,ex){if(date<ymd(today0()))return{ok:false,why:'in the past'};if(db.settings.blocked.includes(date))return{ok:false,why:'a day we are closed',short:'Closed'};
+  const n=startsOpen(date,o,ex).length;if(!n)return{ok:false,why:o.pref?CN[o.pref].name+' is fully booked that day':'fully booked',short:'Full'};return{ok:true,left:n}}
+function nextFree(from,o,n=3){const out=[];let d=new Date(from+'T00:00');for(let i=0;i<45&&out.length<n;i++){d=addDays(d,1);const s=ymd(d);if(dayState(s,o,holdId).ok)out.push(s)}return out}
+function purge(){const n=Date.now();db.holds=db.holds.filter(h=>h.exp>n)}
+
+/* ---------- drawing ---------- */
+function houseSvg(o,w=200){const big=o.size&&/^v/.test(o.size);const c=o.service==='deep'?'#1fb5a9':o.service==='move'?'#7b5ea7':'#123b63';
+  return `<svg viewBox="0 0 200 110" width="${w}" height="${Math.round(w*.55)}" aria-hidden="true"><ellipse cx="100" cy="104" rx="84" ry="5" fill="#000" opacity=".1"/>
+  ${big?`<path d="M30 52 L70 24 L110 52 Z" fill="${c}"/><rect x="38" y="52" width="64" height="50" fill="#fff" stroke="#cfdbe6"/><path d="M96 46 L140 18 L184 46 Z" fill="${c}" opacity=".85"/><rect x="104" y="46" width="72" height="56" fill="#fff" stroke="#cfdbe6"/><rect x="132" y="72" width="16" height="30" fill="${c}" opacity=".6"/>`
+  :`<rect x="62" y="14" width="76" height="88" rx="4" fill="#fff" stroke="#cfdbe6"/>${[0,1,2,3].map(r=>[0,1,2].map(k=>`<rect x="${70+k*22}" y="${22+r*19}" width="14" height="11" rx="2" fill="${c}" opacity="${r===1&&k===1?1:.25}"/>`).join('')).join('')}`}
+  <g fill="#ffd23f"><path d="M40 22l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M160 64l1.5 4.5 4.5 1.5-4.5 1.5-1.5 4.5-1.5-4.5-4.5-1.5 4.5-1.5z"/></g></svg>`}
+function face(c,s=40){return `<span class="face" style="background:${c.col};width:${s}px;height:${s}px">${esc(c.name[0])}</span>`}
+
+/* ---------- chat ---------- */
+const log=$('#log');
+let order={},current=null,mode=null,holdId=null,holdExp=0,watch=null,seen={},authRef=null;
+function scroll(){requestAnimationFrame(()=>log.scrollTop=log.scrollHeight)}
+function bot(html,widget,cls){const m=document.createElement('div');m.className='msg bot'+(cls?' '+cls:'');m.innerHTML=html;if(widget){widget.classList.add('w');m.appendChild(widget)}log.appendChild(m);scroll();return m}
+function me(t){freeze();const m=document.createElement('div');m.className='msg me';m.textContent=t;log.appendChild(m);scroll()}
+function freeze(){log.querySelectorAll('.w:not(.done)').forEach(w=>w.classList.add('done'))}
+function el(html){const d=document.createElement('div');d.innerHTML=html;return d}
+function chips(opts,fn){const d=el('');d.className='chips';opts.forEach(([label,val,sub])=>{const b=document.createElement('button');b.className='chip';b.type='button';b.innerHTML=esc(label)+(sub?` <small>${esc(sub)}</small>`:'');b.onclick=()=>fn(val,label);d.appendChild(b)});return d}
+
+const FLOW=['service','size','hours','team','mats','freq','addons','area','address','pref','date','start','contact','review'];
+function need(f){const reg=order.service==='regular';
+  if(f==='size')return !reg&&order.service&&!order.size;if(['hours','team','mats','freq'].includes(f))return reg&&order[f]===undefined;
+  if(f==='contact')return !(order.name&&order.phone);if(f==='review')return true;return order[f]===undefined}
+function next(){mode='order';current=FLOW.find(need);ASK[current]();renderBox()}
+
+const ASK={
+ service(){bot('<p>What kind of clean do you need?</p>',chips(Object.entries(SERVICES).map(([k,s])=>[s.name,k,s.sub]),(v,l)=>{me(l);order.service=v;next()}))},
+ size(){bot(`<p>How big is the home? ${order.service==='move'?'Move-in and move-out':'Deep cleans'} are a fixed price, with no hourly surprises.</p>`,chips(SIZES.map(s=>[s[1],s[0],AED(Math.round(s[2]*(order.service==='move'?MOVE_X:1)/5)*5)+' · '+s[4]+' cleaners']),(v,l)=>{me(l);order.size=v;next()}))},
+ hours(){bot('<p>How many hours? Most 1 to 2 bedroom homes take 3 to 4 hours with one cleaner.</p>',chips([2,3,4,5,6].map(h=>[h+' hours',h]),(v,l)=>{me(l);order.hours=v;next()}))},
+ team(){bot('<p>How many cleaners?</p>',chips([[ '1 cleaner',1],['2 cleaners',2,'twice as fast'],['3 cleaners',3]],(v,l)=>{me(l);order.team=v;next()}))},
+ mats(){bot(`<p>Should the cleaner bring materials and equipment? It's <b>AED ${MATS}</b> per hour, per cleaner.</p>`,chips([['Yes, bring everything',1],["No, I'll provide them",0]],(v,l)=>{me(l);order.mats=!!v;next()}))},
+ freq(){bot('<p>One time, or regular? Regular visits keep the same cleaner every time.</p>',chips(FREQ.map(f=>[f[1],f[0],f[2]?Math.round(f[2]*100)+'% off':'']),(v,l)=>{me(l);order.freq=v;next()}))},
+ addons(){const s=SERVICES[order.service];const sel=new Set(order._ad||[]);const w=el('<div class="chips"></div>');
+   s.add.forEach(a=>{const b=document.createElement('button');b.type='button';b.className='chip';b.innerHTML=`${esc(a[1])} <small>+${AED(a[2])}</small>`;b.onclick=()=>{sel.has(a[0])?sel.delete(a[0]):sel.add(a[0]);b.classList.toggle('on')};w.firstChild.appendChild(b)});
+   const go=document.createElement('button');go.className='btn';go.type='button';go.style.marginTop='8px';go.textContent='Continue';go.onclick=()=>{order.addons=[...sel];me(order.addons.length?addonList(order).map(a=>a[1]).join(', '):'No extras');next()};w.appendChild(go);
+   bot(`<p>Here's exactly what's included. Want any extras? Tap to add, then continue.</p>${scopeHtml(order)}`,w)},
+ area(){bot('<p>Which area is the home in?</p>',chips(AREAS.map(a=>[a,a]),(v,l)=>{me(l);order.area=v;next()}))},
+ address(){bot(`<p>And the address in ${esc(order.area)}? Building and flat number, or villa number.</p>`)},
+ pref(){const w=el('');w.className='cards';const n=teamSize(order);
+   CLEANERS.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='cc';b.innerHTML=`<div class="cl">${face(c)}<div><b>${esc(c.name)}</b><span>★ ${c.rate} · ${c.jobs} cleans</span></div></div><span style="margin-top:6px">${esc(c.tag)} · ${esc(c.lang)}</span>`;
+     b.onclick=()=>{me(c.name);order.pref=c.id;if(order.date&&!dayState(order.date,order,holdId).ok){const alt=nextFree(order.date,order);bot(`<p>${esc(c.name)} is fully booked on ${esc(dlabel(order.date))}.${alt.length?' She is free on '+alt.map(a=>'<b>'+esc(dlabel(a))+'</b>').join(', ')+'.':''} Pick a day below.</p>`);delete order.date}next()};w.appendChild(b)});
+   const box=el('');box.appendChild(w);box.appendChild(chips([['No preference, first available','']],(v,l)=>{me(l);order.pref='';next()}));
+   bot(`<p>Would you like a particular cleaner?${n>1?' She will lead your team of '+n+'.':''} If you pick someone, I'll only show times when she is free, and she is locked to your booking.</p>`,box)},
+ date(){const w=el('');w.className='cal';const t=today0();['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(x=>w.insertAdjacentHTML('beforeend',`<div class="wd">${x}</div>`));
+   for(let i=0;i<(t.getDay()+6)%7;i++)w.appendChild(document.createElement('span'));
+   for(let i=0;i<28;i++){const d=addDays(t,i),s=ymd(d),st=dayState(s,order,holdId);const b=document.createElement('button');b.type='button';b.className='day';b.disabled=!st.ok;
+     b.innerHTML=`<b>${d.getDate()}</b><small>${st.ok?st.left+' times':esc(st.short||'')}</small>`;b.title=dlabel(s);b.onclick=()=>{me(dlabel(s));if(trySetDate(s))next();else ASK.date()};w.appendChild(b)}
+   bot(`<p>Which day?${order.pref?' Showing only days when <b>'+esc(CN[order.pref].name)+'</b> is free.':''}</p>`,w)},
+ start(){const w=el('');w.className='slots';const open=startsOpen(order.date,order,holdId);const d=dur(order);
+   STARTS.forEach(h=>{const ok=open.includes(h);const b=document.createElement('button');b.type='button';b.className='slot';b.disabled=!ok;
+     b.innerHTML=`${hl(h)}<small>${ok?'until '+hl(h+d):tooSoon(order.date,h)?'Too soon':'Booked'}</small>`;b.onclick=()=>{me(hl(h));pickStart(h)};w.appendChild(b)});
+   bot(`<p>What time should we start on <b>${esc(dlabel(order.date))}</b>? The clean takes about ${d} hours.</p>`,w)},
+ contact(){const w=el(`<form class="form"><input name="n" placeholder="Your name" autocomplete="name"><input name="p" placeholder="Mobile (WhatsApp)" inputmode="tel" autocomplete="tel"><div class="err"></div><button class="btn">Continue</button></form>`);
+   const f=w.querySelector('form');f.n.value=order.name||'';f.p.value=order.phone||'';
+   f.onsubmit=e=>{e.preventDefault();const n=f.n.value.trim(),p=f.p.value.trim();if(n.length<2||!/^\+?[\d\s-]{8,}$/.test(p)){w.querySelector('.err').textContent='Please add your name and a valid mobile number.';return}
+     me(`${n} · ${p}`);order.name=n;order.phone=p;next()};bot('<p>Who should we send the confirmation and updates to?</p>',w)},
+ review(){const q=quote(order);const w=el(`<div class="rcpt">${summaryList()}${scopeHtml(order)}<div class="lines">${priceLines(order)}</div>
+     <p style="font-size:13px;margin:10px 0 0"><b>You pay after the clean.</b> We only authorise your card now. It is charged when you approve the finished checklist. The price is fixed and nothing can be added on the day.</p>
+     <label style="display:flex;gap:8px;align-items:flex-start;margin-top:8px;font-size:13px"><input type="checkbox" id="agree" style="margin-top:4px"> I agree to this scope. Free cancellation up to 24 hours before.</label>
+     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="goAuth" type="button">Secure booking · pay later</button></div></div>`);
+   w.appendChild(chips([['Change service','svc'],['Change extras','add'],['Change cleaner','pref'],['Change date or time','date'],['Change details','contact']],(v,l)=>{me(l);edit(v)}));
+   w.querySelector('#goAuth').onclick=()=>{if(!w.querySelector('#agree').checked){bot('<p>Please tick the scope box first, so we both agree what is included.</p>');return}openPay()};
+   bot('<p>Here is your booking and the agreed checklist. All good?</p>',w)}
+};
+function edit(v){if(v==='svc'){['service','size','hours','team','mats','freq','addons'].forEach(k=>delete order[k]);releaseHold();delete order.start}if(v==='add')delete order.addons;
+  if(v==='pref'){delete order.pref;releaseHold();delete order.date;delete order.start}if(v==='date'){releaseHold();delete order.date;delete order.start}if(v==='contact')order.phone='';next()}
+function summaryList(o=order){const s=SERVICES[o.service];const rows=[['Service',s&&s.name],['Home',o.size&&SZ[o.size].name],['Time on site',o.service==='regular'&&o.hours?o.hours+' h × '+o.team+' cleaner'+(o.team>1?'s':''):o.size?SZ[o.size].hrs+' h · team of '+SZ[o.size].team:null],
+  ['Materials',o.service==='regular'&&o.mats!==undefined?(o.mats?'We bring them':'You provide'):null],['Repeat',o.service==='regular'&&o.freq?(o.freq==='once'?'One time':FQ[o.freq][1]+(o.date?' · '+wdname(o.date)+'s':'')):null],
+  ['Cleaner',o.pref!==undefined?(o.pref?CN[o.pref].name+' (requested, locked)':o.cleaners?o.cleaners.map(c=>CN[c].name).join(', '):'First available'):null],
+  ['Area',o.area],['Address',o.address],['Date',o.date&&dlabel(o.date)],['Start',o.start!=null?hl(o.start)+' – '+hl(o.start+dur(o)):null],['Name',o.name],['Mobile',o.phone]];
+  return '<dl>'+rows.filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')+'</dl>'}
+function trySetDate(s){const st=dayState(s,order,holdId);if(!st.ok){const alt=nextFree(s,order);bot(`<p>Sorry, <b>${esc(dlabel(s))}</b> is ${esc(st.why)}.${alt.length?' The next open days are '+alt.map(a=>'<b>'+esc(dlabel(a))+'</b>').join(', ')+'.':''}</p>`);return false}
+  if(order.date!==s){releaseHold();delete order.start}order.date=s;return true}
+function pickStart(h){purge();const free=freeCleaners(order.date,h,dur(order),holdId);const n=teamSize(order);
+  if(free.length<n||(order.pref&&!free.includes(order.pref))){bot('<p>That time was just taken. Here are the updated times.</p>');return ASK.start()}
+  const team=order.pref?[order.pref,...free.filter(c=>c!==order.pref)].slice(0,n):free.slice(0,n);
+  releaseHold();holdId='h'+Math.random().toString(36).slice(2,9);holdExp=Date.now()+10*60e3;db.holds.push({id:holdId,date:order.date,start:h,d:dur(order),cleaners:team,exp:holdExp});save();
+  order.start=h;order.cleaners=team;bot(`<p>I'm holding <b>${hl(h)}</b> on ${esc(dlabel(order.date))} with <b>${team.map(c=>CN[c].name).join(' & ')}</b> for 10 minutes.</p>`);next()}
+function releaseHold(){if(holdId){db.holds=db.holds.filter(h=>h.id!==holdId);save()}holdId=null}
+
+/* ---------- understanding typed text ---------- */
+function parseDate(s){const t=today0();if(/day after tomorrow/.test(s))return addDays(t,2);if(/\btomorrow\b/.test(s))return addDays(t,1);if(/\btoday\b/.test(s))return t;
+  const wd=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];for(let i=0;i<7;i++)if(new RegExp('\\b('+wd[i]+'|'+wd[i].slice(0,3)+')\\b').test(s)){let n=(i-t.getDay()+7)%7||7;if(/next week/.test(s)&&n<7)n+=7;return addDays(t,n)}
+  const M=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];let m,d,mo;
+  if(m=s.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*/)){d=+m[1];mo=M.indexOf(m[2])}else if(m=s.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2})(?:st|nd|rd|th)?\b/)){d=+m[2];mo=M.indexOf(m[1])}
+  if(d==null||mo<0||d<1||d>31)return null;let r=new Date(t.getFullYear(),mo,d);if(r<t)r=new Date(t.getFullYear()+1,mo,d);return r}
+function extract(t){const s=t.toLowerCase(),got=[];
+  if(order.service===undefined){const k=['move','deep','regular'].find(k=>SERVICES[k].re.test(s));if(k){order.service=k;got.push(SERVICES[k].name.toLowerCase())}}
+  if(order.service&&order.service!=='regular'&&!order.size){const m=s.match(/studio|(\d)\s*(?:bed|br|b\/r|bedroom)/);if(m){const v=/villa|townhouse/.test(s);const n=m[0]==='studio'?0:+m[1];
+    order.size=n===0?'studio':v?(n>=4?'v4':'v3'):n===1?'1br':n===2?'2br':'3br';got.push(SZ[order.size].name)}}
+  if(order.service==='regular'){const h=s.match(/(\d)\s*(?:hours?|hrs?|h)\b/);if(h&&order.hours===undefined&&+h[1]>=2&&+h[1]<=8){order.hours=+h[1];got.push(h[1]+' hours')}
+    const c=s.match(/(\d)\s*(?:cleaners?|maids?|ladies)/);if(c&&order.team===undefined&&+c[1]<=3){order.team=+c[1];got.push(c[1]+' cleaner'+(+c[1]>1?'s':''))}
+    if(order.freq===undefined){if(/every (2|two) weeks|bi-?weekly|fortnight/.test(s)){order.freq='biweekly';got.push('every 2 weeks')}else if(/weekly|every week/.test(s)){order.freq='weekly';got.push('every week')}else if(/one time|once|one-off/.test(s)){order.freq='once';got.push('one time')}}}
+  if(order.area===undefined){const a=AREX.find(a=>a[1].test(s));if(a){order.area=a[0];got.push(a[0])}}
+  if(order.pref===undefined){const c=CLEANERS.find(c=>new RegExp('\\b'+c.id+'\\b').test(s));if(c){order.pref=c.id;got.push(c.name+' as your cleaner')}}
+  const dt=parseDate(s);if(dt&&order.date!==ymd(dt)&&order.service&&(order.size||order.hours)){if(trySetDate(ymd(dt)))got.push(dlabel(ymd(dt)))}else if(dt&&!order.date)order._date=ymd(dt);
+  return got}
+function onText(t){me(t);const s=t.toLowerCase();
+  if(/[\u0600-\u06FF]/.test(t)){bot('<p dir="rtl" lang="ar">أهلاً وسهلاً! في النسخة الفعلية يرد المساعد بالعربية بالكامل. هذا العرض التجريبي يعمل بالإنجليزية فقط، يرجى اختيار أحد الخيارات أدناه.</p><p>Welcome! In the live version the assistant replies fully in Arabic. This demo runs in English only, so please pick an option below.</p>');if(mode==="order"&&current)ASK[current]();else greetChips();return}
+  if(mode==='svcq'){svcDetail(t);return}
+  if(mode==='mgrref'){const r=t.toUpperCase().match(/MH-\d+/)?.[0]||t.trim();mgrFinish(mgrKind,r);return}
+  if(mode==='track'&&!/^(new|book)/.test(s)){track(t);return}
+  if(/manager|supervisor|complain|didn.?t (come|show)|did not (come|show)|no one (came|showed)|nobody (came|showed)|no reply|not replying/.test(s)&&current!=='contact'){mgrStart(s);return}
+  if(/\b(ac|a\/c|air ?con|aircon|duct|coil|water tank|tank|plumb|leak|electric|handyman|paint|sofa|upholster|carpet|previa)\b/.test(s)&&mode!=='order'){svcStart(s);return}
+  if(/\b(track|status|my booking|my clean)\b|\bmh-\d/.test(s)&&current!=='contact'){startTrack(t);return}
+  if(/(how much|price|cost|rates?\b)/.test(s)&&!(order.service&&quote(order))){priceList();if(mode==='order')ASK[current]();return}
+  const before=current;const got=extract(t);
+  if(current===before&&!got.length&&current==='address'&&t.trim().length>3){order.address=t.trim();return next()}
+  if(order._date&&order.service&&(order.size||order.hours)&&!order.date&&FLOW.indexOf(FLOW.find(need))>=FLOW.indexOf('date')){const d=order._date;delete order._date;if(trySetDate(d))got.push(dlabel(d))}
+  if(got.length){bot(`<p>Got it: ${got.map(esc).join(', ')}.</p>`);return next()}
+  if(mode!=='order'){bot('<p>I can book a clean, give you exact prices, or check on a booking. Try "Deep clean for a 2 bedroom in Marina next Tuesday".</p>');return greetChips()}
+  bot("<p>Sorry, I didn't catch that. Tap an option or say it in your own words.</p>");ASK[current]()}
+
+/* ---------- other intents ---------- */
+function priceList(){bot(`<p>M&amp;H prices (from the website; deep-clean sizes are samples):</p><div class="scroll"><table><tbody><tr><td>Regular cleaning</td><td class="n">AED ${RATE}/hr per cleaner</td></tr><tr><td>Materials</td><td class="n">+AED ${MATS}/hr</td></tr>${SIZES.map(s=>`<tr><td>Deep clean · ${esc(s[1])}</td><td class="n">from ${AED(s[2])}</td></tr>`).join('')}<tr><td>Sofa &amp; upholstery</td><td class="n">from AED 25 per seat</td></tr><tr><td>Carpet cleaning</td><td class="n">from AED 10/m²</td></tr><tr><td>Water tank cleaning (DM approved)</td><td class="n">from AED 350</td></tr><tr><td>AC maintenance</td><td class="n">from AED 250</td></tr><tr><td>AC coil cleaning</td><td class="n">from AED 650</td></tr><tr><td>AC duct cleaning</td><td class="n">from AED 750</td></tr><tr><td>PREVIA annual maintenance</td><td class="n">from AED 43/month + VAT</td></tr><tr><td>Plumbing, electrical, handyman, painting</td><td class="n">photo quote</td></tr></tbody></table></div><p style="margin-top:6px">Weekly visits get 10% off, every 2 weeks 5% off (sample discounts).</p>`);if(mode!=='order')greetChips()}
+function startTrack(t){mode='track';if(/\bmh-\d|\d{7,}/i.test(t))return track(t);bot('<p>Sure. What is your booking reference (for example MH-20114) or the mobile number you booked with?</p>')}
+function track(t){db=load()||db;const q=t.toUpperCase().match(/MH-\d+/)?.[0],dig=t.replace(/\D/g,'').slice(-7);mode=null;
+  const res=db.bookings.filter(b=>b.ref===q||(!q&&dig.length>=7&&b.phone.replace(/\D/g,'').endsWith(dig))).sort((a,b)=>b.date.localeCompare(a.date));
+  if(!res.length){bot("<p>I couldn't find a booking with that reference or number. Want to book a new clean?</p>");return greetChips()}
+  const b=res.find(r=>r.status!=='done'&&r.status!=='cancelled')||res[0];watch=b.ref;seen[b.ref]=b.log.length;
+  bot(`<p>Here's your ${esc(SERVICES[b.service].name.toLowerCase())}:</p>`+jobCard(b));if(b.status==='review'&&!b.paid)askApprove(b);
+  if(b.alert&&!b.alert.done)askAlert(b)}
+function jobCard(b){const si=SIDX[b.status]??0;return `<div class="rcpt"><div class="ref">${esc(b.ref)}</div>${esc(dlabel(b.date))} · ${hl(b.start)} – ${hl(b.start+dur(b))}<br>${b.cleaners.map(c=>CN[c].name).join(' & ')}${b.requested?' · <span class="tag l">'+esc(CN[b.requested].name)+' requested</span>':''}
+  <div class="tl">${STEPS.map((s,i)=>`<div class="${i<=si?'on':''}"><i></i>${s[1]}</div>`).join('')}</div>${scopeHtml(b)}<div class="lines">${priceLines(b)}</div><p style="margin:6px 0 0">${b.paid?'<span class="tag">Paid</span>':'<span class="tag g">Card authorised · charged after your approval</span>'}</p></div>`}
+function askApprove(b){if(b.asked)return;b.asked=1;save();const s=SERVICES[b.service];const items=[...s.inc,...addonList(b).map(a=>a[1])];
+  const w=el(`<div class="rcpt"><b>Checklist from ${esc(CN[b.cleaners[0]].name)}</b><div class="scope"><div class="y"><ul>${items.map(i=>'<li>'+esc(i)+'</li>').join('')}</ul></div><div><b>Before / after photos</b><br><span class="empty">6 photos uploaded</span><br><br><b>Time on site</b><br>${dur(b)} h</div></div></div>`);
+  w.appendChild(chips([['Approve & pay '+AED(quote(b).total),'ok'],['Report an issue','issue']],(v,l)=>{me(l);v==='ok'?approve(b.ref):reportIssue(b.ref)}));
+  bot(`<p>Your clean is finished! Please check the home and approve. Your card is only charged when you tap approve.</p>`,w,'upd')}
+function approve(ref){db=load()||db;const b=db.bookings.find(r=>r.ref===ref);b.paid=true;b.status='done';b.log.push({t:tnow(),m:'Approved by customer. Charged '+AED(quote(b).total)+'.'});seen[ref]=b.log.length;save();renderDash();
+  bot(`<p>Thank you! <b>${AED(quote(b).total)}</b> charged, receipt sent to WhatsApp.${b.freq&&b.freq!=='once'?` See you next ${wdname(b.date)} with ${esc(CN[b.cleaners[0]].name)}.`:''}</p><p>How did ${esc(CN[b.cleaners[0]].name)} do today?</p>`,chips([5,4,3,2,1].map(n=>['★'.repeat(n),n]),(v,l)=>{me(l);rate(b,v)}))}
+function rate(b,n){db=load()||db;
+  if(n>=4){db.revs.unshift({ref:b.ref,name:b.name,stars:n,t:tnow(),route:'Sent to Google review page'});save();renderDash();
+    bot(`<p>Thank you, ${esc(CN[b.cleaners[0]].name)} will love that! Would you share it on Google? It takes 20 seconds and helps other families find M&amp;H.</p>`,chips([['Leave a Google review','g'],['Maybe later','n']],(v,l)=>{me(l);bot(v==='g'?'<p>(Demo: this opens M&amp;H\'s Google review page.) Thank you!</p>':'<p>No problem. Thank you for choosing M&amp;H!</p>')}))}
+  else{const e=newEsc({kind:'Low rating ('+n+'★) after '+b.ref,name:b.name,phone:b.phone,ref:b.ref,urgent:n<=2});db.revs.unshift({ref:b.ref,name:b.name,stars:n,t:tnow(),route:'Sent privately to the manager ('+e.id+')'});save();renderDash();
+    bot(`<p>I'm sorry it wasn't perfect. I've sent your feedback <b>privately to the M&amp;H manager</b> (ticket ${esc(e.id)}). They will call you within <b>30 minutes</b> to put it right.</p>`)}}
+function reportIssue(ref){const w=el('');w.appendChild(chips([['Missed a room or area','Missed a room or area'],['Something not cleaned properly','Not cleaned properly'],['Item damaged','Item damaged'],['Other','Other']],(v,l)=>{me(l);
+    db=load()||db;const b=db.bookings.find(r=>r.ref===ref);b.status='review';b.issue=v;db.issues.push({ref,what:v,t:tnow(),date:ymd(today0()),state:'open'});b.log.push({t:tnow(),m:'Customer reported: '+v+'. Card not charged.'});seen[ref]=b.log.length;save();renderDash();
+    bot(`<p>Sorry about that. Your card has <b>not</b> been charged. A supervisor will call you within 30 minutes, and we'll come back to fix it free within 48 hours. Reference: ${esc(ref)}.</p>`)}));
+  bot('<p>What went wrong? You can also send a photo on WhatsApp.</p>',w)}
+function askAlert(b){if(b.alertAsked)return;b.alertAsked=1;save();const alt=b.alert.alt,nd=b.alert.nextDay;
+  const w=el(`<div class="alert">${esc(CN[b.requested].name)} is unwell and can't make it on <b>${esc(dlabel(b.date))}</b>. We won't send anyone else without asking you.</div>`);
+  w.appendChild(chips([...(alt?[[`Keep the date with ${CN[alt].name}`,'alt',`★ ${CN[alt].rate}`]]:[]),...(nd?[[`Move to ${dlabel(nd)} with ${CN[b.requested].name}`,'move']]:[]),['Cancel, no charge','cancel']],(v,l)=>{me(l);
+    db=load()||db;const r=db.bookings.find(x=>x.ref===b.ref);r.alert.done=true;
+    if(v==='alt'){r.cleaners[0]=alt;r.requested='';r.log.push({t:tnow(),m:'Customer chose '+CN[alt].name+' instead'});bot(`<p>Done. ${esc(CN[alt].name)} will come at ${hl(r.start)}, same checklist.</p>`)}
+    if(v==='move'){r.date=nd;r.log.push({t:tnow(),m:'Moved to '+dlabel(nd)+' to keep '+CN[r.requested].name});bot(`<p>Moved to <b>${esc(dlabel(nd))}</b> at ${hl(r.start)} with ${esc(CN[r.requested].name)}.</p>`)}
+    if(v==='cancel'){r.status='cancelled';r.log.push({t:tnow(),m:'Cancelled by customer, no charge'});bot('<p>Cancelled, and your card hold has been released.</p>')}
+    seen[r.ref]=r.log.length;save();renderDash()}));
+  bot('<p>An important update about your booking:</p>',w,'upd')}
+function checkUpdates(){if(!watch)return;const b=db.bookings.find(r=>r.ref===watch);if(!b)return;const n=seen[watch]||0;
+  if(b.log.length>n){b.log.slice(n).forEach(e=>bot(`<p><b>Update ${esc(e.t)}</b> · ${esc(e.m)}</p>`,null,'upd'));seen[watch]=b.log.length}
+  if(b.status==='review'&&!b.paid&&!b.issue)askApprove(b);if(b.alert&&!b.alert.done)askAlert(b)}
+function greetChips(){bot('<p>What would you like to do?</p>',chips([['Book a cleaning','order'],['AC, water tank & repairs','svc'],['Prices','price'],['Check my booking','track'],['Talk to a manager','mgr'],['Try: "Deep clean for a 2 bedroom in Marina next Tuesday"','ex']],(v,l)=>{
+  if(v==='ex'){onText('Deep clean for a 2 bedroom in Marina next Tuesday');return}me(l);if(v==='order'){order={};next()}else if(v==='price')priceList();else if(v==='svc')svcStart();else if(v==='mgr')mgrStart();else startTrack('')}))}
+
+/* ---------- booking & card authorisation ---------- */
+const modal=$('#modal');
+function luhn(n){let s=0,a=false;for(let i=n.length-1;i>=0;i--){let d=+n[i];if(a){d*=2;if(d>9)d-=9}s+=d;a=!a}return s%10===0}
+function openPay(){$('#payAmt').textContent=AED(quote(order).total);$('#payErr').textContent='';$('#cName').value=order.name||'';modal.classList.add('on');$('#cNum').focus()}
+$('#payX').onclick=()=>{modal.classList.remove('on');bot('<p>No problem. Your time is held until the timer runs out.</p>')};
+$('#cNum').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,19).replace(/(.{4})/g,'$1 ').trim()};
+$('#cExp').oninput=e=>{let v=e.target.value.replace(/\D/g,'').slice(0,4);e.target.value=v.length>2?v.slice(0,2)+' / '+v.slice(2):v};
+$('#payF').onsubmit=e=>{e.preventDefault();const err=$('#payErr'),num=$('#cNum').value.replace(/\s/g,''),ex=$('#cExp').value.replace(/\D/g,''),cvc=$('#cCvc').value.trim();
+  if($('#cName').value.trim().length<2)return err.textContent='Enter the name on the card.';if(num.length<13||!luhn(num))return err.textContent='That card number is not valid.';
+  const mm=+ex.slice(0,2),yy=+ex.slice(2);if(ex.length!==4||mm<1||mm>12||new Date(2000+yy,mm,1)<=new Date())return err.textContent='Check the expiry date.';if(!/^\d{3,4}$/.test(cvc))return err.textContent='Enter the 3-digit CVC.';
+  db=load()||db;purge();const stillOk=db.holds.some(h=>h.id===holdId)||order.cleaners.every(c=>!busy(c,order.date,order.start,dur(order),holdId));
+  if(!stillOk){modal.classList.remove('on');releaseHold();bot('<p>So sorry, that time was just booked by someone else. Nothing was authorised. Please pick another time.</p>');delete order.start;next();return}
+  err.textContent='';const btn=$('#payBtn');btn.disabled=true;btn.innerHTML='<span class="spin"></span>Authorising…';
+  setTimeout(()=>{btn.disabled=false;btn.textContent='Authorise card';if(num==='4000000000000002'){err.textContent='Card declined by the bank. Try another card.';return}modal.classList.remove('on');confirmBooking(num.slice(-4))},1200)};
+function confirmBooking(last4){let ref;do{ref='MH-'+Math.floor(50000+Math.random()*49999)}while(db.bookings.some(b=>b.ref===ref));
+  const b={ref,created:Date.now(),name:order.name,phone:order.phone,service:order.service,size:order.size||null,hours:order.hours,team:teamSize(order),mats:!!order.mats,freq:order.freq||'once',addons:order.addons||[],area:order.area,address:order.address,date:order.date,start:order.start,cleaners:order.cleaners,requested:order.pref||'',status:'booked',paid:false,card:last4,log:[{t:tnow(),m:'Booking confirmed'}]};
+  db.holds=db.holds.filter(h=>h.id!==holdId);holdId=null;db.bookings.push(b);save();watch=ref;seen[ref]=1;
+  const wa=`Hi ${b.name}, your M&H booking ${ref} is confirmed.\n${SERVICES[b.service].name}${b.size?' · '+SZ[b.size].name:''}\n${dlabel(b.date)}, ${hl(b.start)} – ${hl(b.start+dur(b))}\nCleaner: ${b.cleaners.map(c=>CN[c].name).join(' & ')}${b.requested?' (requested)':''}\nTotal ${AED(quote(b).total)}, charged only after you approve the clean.`;
+  const w=el(`<div class="rcpt"><div class="ref">${esc(ref)}</div><span class="tag">Confirmed · pay after</span>${summaryList(b)}<div class="lines">${priceLines(b)}</div><p style="margin:10px 0 0;font-size:13px"><b>WhatsApp confirmation (preview)</b></p><div class="wa"></div></div>`);
+  w.querySelector('.wa').textContent=wa;bot('<p>All booked! The agreed checklist is attached, and you will get updates here and on WhatsApp.</p>',w);
+  order={};current=null;mode=null;renderBox();renderDash();greetChips()}
+
+/* ---------- side box ---------- */
+function renderBox(){const keys=Object.keys(order).filter(k=>order[k]!==undefined&&!k.startsWith('_'));
+  $('#box').innerHTML=`<h2>Your booking</h2><div class="pic">${houseSvg(order)}</div>`+(keys.length?summaryList()+(order.addons?scopeHtml(order):'')+(quote(order)?`<div class="lines">${priceLines(order)}</div>`:''):'<p class="empty">Your booking builds here as you chat: the fixed price, the checklist of what is included, and your cleaner.</p>')+(holdId?`<div class="hold" id="holdT"></div>`:'');tick()}
+function tick(){const h=$('#holdT');if(!h)return;const s=Math.max(0,Math.round((holdExp-Date.now())/1000));h.textContent=s?`Cleaner held for you: ${Math.floor(s/60)}:${pad(s%60)}`:'Hold expired. Availability is checked again when you book.'}
+setInterval(tick,1000);
+
+/* ---------- dashboard ---------- */
+let sDay=null;
+function renderDash(){if($('#viewD').hidden)return;purge();const t=ymd(today0()),tm=ymd(addDays(today0(),1));sDay=sDay||t;$('#sDay').value=sDay;
+  const live=db.bookings.filter(b=>b.status!=='cancelled');const todays=live.filter(b=>b.date===t);
+  const hrsBooked=todays.reduce((a,b)=>a+dur(b)*b.cleaners.length,0),cap=CLEANERS.length*(db.settings.endHour-8);
+  $('#kpis').innerHTML=[["Today's cleans",todays.length],['Cleaner hours used today',Math.round(hrsBooked/cap*100)+'%'],['Recurring customers',new Set(live.filter(b=>b.freq&&b.freq!=='once').map(b=>b.phone)).size],['Open issues',db.issues.filter(i=>i.state==='open').length]]
+    .map(([k,v])=>`<div class="panel kpi"><span>${k}</span><b>${esc(v)}</b></div>`).join('');
+  let g='<div></div>'+Array.from({length:12},(_,i)=>`<div class="h">${(8+i)%12||12}</div>`).join('');
+  CLEANERS.forEach(c=>{g+=`<div class="nm">${esc(c.name)}</div>`;const day=live.filter(b=>b.date===sDay&&b.cleaners.includes(c.id)).sort((a,b)=>a.start-b.start);let h=8;
+    day.forEach(b=>{const s=Math.max(h,8,Math.ceil(b.start)),e=Math.min(20,Math.ceil(b.start+dur(b)));for(;h<s;h++)g+='<div class="c"></div>';if(e>s){g+=`<div class="b ${b.freq&&b.freq!=='once'?'r':''}" style="grid-column:span ${e-s}" title="${esc(b.ref)} · ${esc(b.name)}">${esc(b.ref.slice(4))} ${esc(b.name.split(' ')[0])}${b.requested===c.id?' 🔒':''}</div>`;h=e}});
+    for(;h<20;h++)g+='<div class="c"></div>'});
+  $('#sched').innerHTML=g;
+  const jobs=live.filter(b=>(b.date===t||b.date===tm)&&b.status!=='done').sort((a,b)=>(a.date+pad(a.start)).localeCompare(b.date+pad(b.start)));
+  $('#jobs').innerHTML='<thead><tr><th>Job</th><th>Service</th><th>Cleaner</th><th>Status</th><th>Actions</th></tr></thead><tbody>'+(jobs.length?jobs.map(b=>{const si=SIDX[b.status];const nx=STEPS[si+1];
+    return `<tr><td><b>${esc(b.ref)}</b><br><small>${esc(dlabel(b.date))} · ${hl(b.start)}</small><br><small>${esc(b.name)}</small></td><td>${esc(SERVICES[b.service].name)}<br><small>${b.size?esc(SZ[b.size].name):b.hours+' h'}${b.addons.length?' · '+addonList(b).map(a=>esc(a[1])).join(', '):''}</small></td>
+    <td>${b.cleaners.map(c=>esc(CN[c].name)).join(', ')}${b.requested?'<br><span class="tag l">🔒 '+esc(CN[b.requested].name)+' requested</span>':''}</td>
+    <td><span class="tag ${b.issue?'c':b.status==='review'?'w':'g'}">${b.issue?'Issue reported':b.status==='review'?'Awaiting approval':STEPS[si][1]}</span></td>
+    <td>${nx&&si<3?`<button class="mini a" data-nx="${esc(b.ref)}">→ ${si===2?'Mark done':nx[1]}</button><br>`:''}${b.requested&&b.status==='booked'&&!(b.alert&&!b.alert.done)?`<button class="mini x" data-sick="${esc(b.ref)}">Cleaner unavailable</button>`:''}${b.alert&&!b.alert.done?'<small>Waiting for customer</small>':''}</td></tr>`}).join(''):'<tr><td colspan="5" class="empty">No open jobs today or tomorrow.</td></tr>')+'</tbody>';
+  $('#issues').innerHTML=db.issues.length?db.issues.map((i,k)=>`<div class="rcpt" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div><b>${esc(i.ref)}</b> · ${esc(i.what)}<br><small class="empty">Reported ${esc(i.t)} · card not charged</small></div>${i.state==='open'?`<button class="mini a" data-fix="${k}">Book free re-clean</button>`:'<span class="tag">Re-clean booked</span>'}</div>`).join(''):'<p class="empty">No issues reported. Customers can report one from the chat before paying.</p>';
+  $('#sLead').value=db.settings.leadHours;$('#sEnd').value=db.settings.endHour;
+  $('#blk').innerHTML=db.settings.blocked.slice().sort().map(d=>`<button class="mini" data-u="${esc(d)}">${esc(dlabel(d))} ×</button>`).join('')||'<span class="empty">No closed days.</span>';renderExtra()}
+$('#jobs').onclick=e=>{const n=e.target.closest('[data-nx]'),k=e.target.closest('[data-sick]');
+  if(n){const b=db.bookings.find(r=>r.ref===n.dataset.nx);const nx=STEPS[SIDX[b.status]+1][0];b.status=nx;const nm=CN[b.cleaners[0]].name;
+    b.log.push({t:tnow(),m:nx==='onway'?nm+' is on the way, arriving in about 20 minutes.':nx==='cleaning'?nm+' has arrived and started. She is working through your agreed checklist.':nm+' has finished. Checklist and photos are ready for your approval.'});save();renderDash();checkUpdates();return}
+  if(k){const b=db.bookings.find(r=>r.ref===k.dataset.sick);const alt=freeCleaners(b.date,b.start,dur(b)).filter(c=>c!==b.requested).sort((x,y)=>CN[y].rate-CN[x].rate)[0];
+    let nd=null;for(let i=1;i<14&&!nd;i++){const d=ymd(addDays(new Date(b.date+'T00:00'),i));if(!db.settings.blocked.includes(d)&&!busy(b.requested,d,b.start,dur(b)))nd=d}
+    b.alert={alt:alt||null,nextDay:nd,done:false};b.log.push({t:tnow(),m:CN[b.requested].name+' is unavailable. Customer asked to choose'+(alt?': '+CN[alt].name+' on the same day, or ':' ')+CN[b.requested].name+' on '+(nd?dlabel(nd):'a later day')+'.'});save();renderDash();
+    if(watch!==b.ref){watch=b.ref;seen[b.ref]=b.log.length;bot(`<p>(Demo: showing the message ${esc(b.name)} receives for ${esc(b.ref)}.)</p>`)}checkUpdates()}};
+$('#issues').onclick=e=>{const f=e.target.closest('[data-fix]');if(!f)return;const i=db.issues[+f.dataset.fix];i.state='fixed';const b=db.bookings.find(r=>r.ref===i.ref);b.log.push({t:tnow(),m:'Free re-clean booked for tomorrow at '+hl(b.start)+'. Your card stays uncharged until you are happy.'});save();renderDash();checkUpdates()};
+$('#sDay').onchange=e=>{sDay=e.target.value||null;renderDash()};
+$('#blk').onclick=e=>{const b=e.target.closest('[data-u]');if(!b)return;db.settings.blocked=db.settings.blocked.filter(d=>d!==b.dataset.u);save();renderDash()};
+$('#bAdd').onclick=()=>{const v=$('#bDate').value;if(v&&!db.settings.blocked.includes(v)){db.settings.blocked.push(v);save();renderDash()}};
+$('#sLead').onchange=e=>{db.settings.leadHours=Math.max(0,Math.min(240,parseInt(e.target.value)||0));save();renderDash()};
+$('#sEnd').onchange=e=>{db.settings.endHour=Math.max(12,Math.min(23,parseInt(e.target.value)||20));save();renderDash()};
+$('#reset').onclick=e=>{const b=e.target;if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Click again to reset';return}
+  db=seed();save();holdId=null;order={};watch=null;seen={};b.dataset.armed='';b.textContent='Reset demo data';renderDash();renderBox();log.innerHTML='';greet()};
+$('#csv').onclick=()=>{const cols=['ref','status','date','start','name','phone','area','address','service','size','hours','team','freq','addons','cleaners','requested','total','paid'];const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const lines=[cols.join(',')].concat(db.bookings.map(b=>cols.map(c=>q(c==='start'?hl(b.start):c==='service'?SERVICES[b.service].name:c==='size'?(b.size?SZ[b.size].name:''):c==='addons'?addonList(b).map(a=>a[1]).join('; '):c==='cleaners'?b.cleaners.map(x=>CN[x].name).join('; '):c==='requested'?(b.requested?CN[b.requested].name:''):c==='total'?quote(b).total:b[c])).join(',')));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));a.download='mh-bookings.csv';document.body.appendChild(a);a.click();a.remove()};
+
+
+/* ---------- M&H: AC, water tank, sofa, carpet & repairs (prices from m-hservices.com) ---------- */
+const SVC=[
+ {id:'acm',name:'AC maintenance',sub:'from AED 250',unit:'AC unit',qty:[1,2,3,4,5],per:250,ac:true},
+ {id:'acc',name:'AC coil cleaning',sub:'from AED 650',unit:'AC unit',qty:[1,2,3,4],per:650,ac:true},
+ {id:'acd',name:'AC duct cleaning',sub:'from AED 750',unit:'system',qty:[1,2,3],per:750,ac:true},
+ {id:'wt',name:'Water tank cleaning',sub:'from AED 350 · DM approved',unit:'tank',qty:[1,2,3],per:350},
+ {id:'sofa',name:'Sofa & upholstery',sub:'from AED 25 per seat',unit:'seat',qty:[3,5,7,9],per:25},
+ {id:'carpet',name:'Carpet cleaning',sub:'from AED 10/m²',unit:'m²',qty:[10,20,30,50],per:10},
+ {id:'plumb',name:'Plumbing',sub:'photo quote',quote:true},
+ {id:'elec',name:'Electrical',sub:'photo quote',quote:true},
+ {id:'handy',name:'Handyman',sub:'photo quote',quote:true},
+ {id:'paint',name:'Painting',sub:'photo quote',quote:true}];
+const SV=Object.fromEntries(SVC.map(x=>[x.id,x]));
+let sreq=null;
+function svcGuess(s){if(!s)return null;s=s.toLowerCase();
+  if(/duct/.test(s))return 'acd';if(/coil/.test(s))return 'acc';if(/\b(ac|a\/c|air ?con|aircon)\b/.test(s))return 'acm';if(/tank/.test(s))return 'wt';if(/sofa|upholster/.test(s))return 'sofa';if(/carpet/.test(s))return 'carpet';
+  if(/plumb|leak|pipe|drain|tap/.test(s))return 'plumb';if(/electric|socket|light|power/.test(s))return 'elec';if(/paint/.test(s))return 'paint';if(/handyman|fix|repair|install/.test(s))return 'handy';return null}
+function svcStart(t){mode='svc';current=null;sreq={};if(t&&/previa/.test(t)){return previaInfo()}const g=svcGuess(t);if(g){sreq.svc=g;bot(`<p>Got it: ${esc(SV[g].name.toLowerCase())}.</p>`);return svcNext()}
+  bot('<p>Which service do you need? Prices are shown up front. Repairs get a photo quote.</p>',chips(SVC.map(x=>[x.name,x.id,x.sub]),(v,l)=>{me(l);sreq.svc=v;svcNext()}))}
+function svcEst(){const x=SV[sreq.svc];return x.quote?null:x.per*(sreq.qty||1)}
+function svcNext(){const x=SV[sreq.svc];
+  if(!x.quote&&sreq.qty==null){return bot(`<p>How many ${esc(x.unit)}${x.unit.endsWith('²')?'':'s'}?</p>`,chips(x.qty.map(q=>[q+' '+x.unit+(q>1&&!x.unit.endsWith('²')?'s':''),q,'from '+AED(q*x.per)]),(v,l)=>{me(l);sreq.qty=v;svcNext()}))}
+  if(x.quote&&sreq.detail==null){mode='svcq';const w=el('<div class="chips"></div>');const b=document.createElement('button');b.type='button';b.className='chip';b.textContent='📷 Attach a photo (demo)';
+    b.onclick=()=>{sreq.photo=true;b.classList.add('on');b.textContent='📷 Photo attached';};w.firstChild.appendChild(b);
+    return bot(`<p>Please send a photo and a short description of the ${esc(x.name.toLowerCase())} job, for example "kitchen sink leaking under the cabinet". The team prices it from the photo, so no site visit is needed just to get a quote.</p>`,w)}
+  if(sreq.when==null){return bot('<p>How soon do you need it?</p>',chips([['Urgent (today)','Urgent (today)'],['This week · Morning','This week · Morning'],['This week · Afternoon','This week · Afternoon'],['Next week','Next week']],(v,l)=>{me(l);sreq.when=v;svcNext()}))}
+  if(sreq.area==null){return bot('<p>Which area?</p>',chips(AREAS.map(a=>[a,a]),(v,l)=>{me(l);sreq.area=v;svcNext()}))}
+  if(!sreq.name){const w=el(`<form class="form"><input name="n" placeholder="Your name" autocomplete="name"><input name="p" placeholder="Mobile (WhatsApp)" inputmode="tel" autocomplete="tel"><div class="err"></div><button class="btn">Send to M&amp;H</button></form>`);const f=w.querySelector('form');
+    f.onsubmit=e=>{e.preventDefault();const n=f.n.value.trim(),p=f.p.value.trim();if(n.length<2||!/^\+?[\d\s-]{8,}$/.test(p)){w.querySelector('.err').textContent='Please add your name and a valid mobile number.';return}me(`${n} · ${p}`);sreq.name=n;sreq.phone=p;svcDone()};
+    return bot('<p>Who should the team send the '+(x.quote?'quote':'confirmation')+' to?</p>',w)}}
+function svcDetail(t){sreq.detail=t.trim();mode='svc';svcNext()}
+function svcDone(){db=load()||db;const x=SV[sreq.svc];let ref;do{ref='MH-Q-'+Math.floor(3200+Math.random()*6700)}while(db.reqs.some(r=>r.ref===ref));
+  const est=svcEst();const h=new Date().getHours();const inHours=h>=8&&h<db.settings.endHour;
+  const r={ref,t:tnow(),date:ymd(today0()),name:sreq.name,phone:sreq.phone,svc:x.name,detail:x.quote?(sreq.detail||'')+(sreq.photo?' (photo attached)':''):sreq.qty+' '+x.unit+(sreq.qty>1&&!x.unit.endsWith('²')?'s':''),est,when:sreq.when,area:sreq.area,state:'new',created:Date.now()};
+  db.reqs.unshift(r);save();renderDash();
+  const lines=x.quote?`<p>Your photo quote request is with the team. <b>Reference ${esc(ref)}</b>.</p><p>${inHours?'You will get a price on WhatsApp within <b>15 minutes</b>.':'The team is offline right now, so your request is <b>first in the queue at 8 am</b>. You will get a price on WhatsApp soon after.'} Nothing gets lost in a chat thread.</p>`
+    :`<p>Booked as a request: <b>${esc(x.name)}</b>, ${esc(r.detail)}. Estimate <b>from ${AED(est)}</b>. <b>Reference ${esc(ref)}</b>.</p><p>The team will confirm the exact time slot on WhatsApp ${inHours?'within 15 minutes':'first thing at 8 am'}.</p>`;
+  bot(lines);const wasAC=x.ac;sreq=null;mode=null;
+  if(wasAC){setTimeout(()=>previaOffer(r.ref),500)}else greetChips()}
+function previaOffer(ref){bot('<p><b>Tip:</b> Dubai ACs need servicing every season. With <b>PREVIA</b>, M&amp;H\'s annual maintenance plan (from <b>AED 43/month</b> + VAT), you get scheduled preventive visits, priority response, one account manager, and AC, plumbing, electrical and handyman support. Want the team to send you the plan options?</p>',
+  chips([['Yes, send PREVIA options','y'],['No thanks','n']],(v,l)=>{me(l);if(v==='y'){db=load()||db;const r=db.reqs.find(q=>q.ref===ref);if(r){r.previa=true;save();renderDash()}bot('<p>Done. The team will send the three PREVIA tiers, priced by your property size and number of AC units, with a monthly payment option.</p>')}else bot('<p>No problem.</p>');greetChips()}))}
+function previaInfo(){bot('<p><b>PREVIA annual maintenance</b> starts at <b>AED 43/month</b> + VAT. There are three tiers, priced by property size and number of AC units, with a monthly payment option. Each includes seasonal preventive visits, priority response, one account manager, and AC, plumbing, electrical and handyman support.</p>');mode=null;greetChips()}
+
+/* ---------- manager escalations ---------- */
+function newEsc(o){let id;do{id='ESC-'+Math.floor(100+Math.random()*899)}while(db.escs.some(e=>e.id===id));const e={id,created:Date.now(),t:tnow(),state:'open',...o};db.escs.unshift(e);return e}
+function mgrStart(s){mode=null;current=null;
+  const pick=(v,l)=>{me(l);if(v==='missed'){bot('<p>I\'m so sorry. What\'s your booking reference or mobile number? (Demo: try <b>MH-20121</b>, or just tap below.)</p>',chips([['Skip, just call me','skip']],(x,y)=>{me(y);mgrFinish(v)}));mode='mgrref';mgrKind=v;return}mgrFinish(v)};
+  bot('<p>Of course. I\'ll get a manager for you right now. What is it about?</p>',chips([['My cleaner didn\'t come','missed'],['No reply from the team','noreply'],['Quality of a job','quality'],['Billing','billing'],['Something else','other']],pick))}
+let mgrKind=null;
+function mgrFinish(kind,ref){db=load()||db;const K={missed:'Missed visit',noreply:'No reply from the team',quality:'Quality complaint',billing:'Billing question',other:'Other'};
+  const e=newEsc({kind:K[kind]||kind,name:'Chat customer',phone:'',ref:ref||'',urgent:kind==='missed'||kind==='noreply'});save();renderDash();mode=null;
+  bot(`<p>Done. Ticket <b>${esc(e.id)}</b> has gone straight to the M&amp;H manager on WhatsApp${e.urgent?', marked <b>urgent</b>':''}. A manager will call you within <b>30 minutes</b>. The dashboard tracks the time, so it can't be missed.</p>`,null,'upd');greetChips()}
+
+/* ---------- missed recurring visit (demo) ---------- */
+function simulateMissed(){db=load()||db;const t=ymd(today0());const pool=db.bookings.filter(b=>b.status==='booked'&&b.freq&&b.freq!=='once'&&(b.date===t||b.date===ymd(addDays(today0(),1)))).sort((a,b)=>a.date.localeCompare(b.date)||a.start-b.start);
+  const b=pool[0]||db.bookings.find(b=>b.status==='booked');if(!b)return;const nm=CN[b.cleaners[0]].name;
+  b.missed=true;b.log.push({t:tnow(),m:`${nm} hasn't checked in yet. We're sorry. The M&H manager has been alerted and is arranging cover now. You'll hear from us within 15 minutes.`});
+  newEsc({kind:`Missed check-in: ${nm} not on site 15 min after start (weekly customer)`,name:b.name,phone:b.phone,ref:b.ref,urgent:true,missed:true});save();
+  if(watch!==b.ref){watch=b.ref;seen[b.ref]=b.log.length-1;bot(`<p>(Demo: showing the message ${esc(b.name)} receives for ${esc(b.ref)}.)</p>`)}renderDash();checkUpdates()}
+function mins(ms){const m=Math.floor(ms/60000);return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min'}
+function renderExtra(){
+  $('#escs').innerHTML=db.escs.length?db.escs.map((e,k)=>{const age=Date.now()-e.created;const late=e.state==='open'&&age>30*60e3;
+    return `<div class="rcpt" style="display:flex;justify-content:space-between;gap:8px;align-items:center;${e.state==='open'&&e.urgent?'border-color:var(--warn)':''}"><div><b>${esc(e.id)}</b> · ${esc(e.kind)}${e.urgent&&e.state==='open'?' <span class="tag c">Urgent</span>':''}<br><small class="empty">${esc(e.name)}${e.ref?' · '+esc(e.ref):''} · opened ${esc(e.t)} · ${e.state==='open'?(late?'<b style="color:var(--bad)">overdue: '+mins(age)+'</b>':'callback due in '+mins(30*60e3-age)):'closed'}</small></div>${e.state==='open'?`<span>${e.missed?`<button class="mini a" data-cov="${k}">Send cover cleaner</button> `:''}<button class="mini ${e.missed?'':'a'}" data-call="${k}">Mark called</button></span>`:'<span class="tag">'+esc(e.done||'Resolved')+'</span>'}</div>`}).join(''):'<p class="empty">No open escalations. Customers can ask for a manager any time, and missed check-ins raise an alert automatically.</p>';
+  $('#reqs').innerHTML='<thead><tr><th>Request</th><th>Service</th><th>Customer</th><th>Status</th><th></th></tr></thead><tbody>'+(db.reqs.length?db.reqs.map((r,k)=>{const age=Date.now()-r.created;const due=r.state==='new';
+    return `<tr><td><b>${esc(r.ref)}</b><br><small>${esc(r.t)}</small></td><td>${esc(r.svc)}<br><small>${esc(r.detail)}${r.est?' · from '+AED(r.est):''}</small>${r.previa?'<br><span class="tag l">PREVIA lead</span>':''}</td><td>${esc(r.name)}<br><small>${esc(r.area)} · ${esc(r.when)}</small></td>
+    <td><span class="tag ${due?(age>15*60e3?'c':'w'):'g'}">${due?(age>15*60e3?'Quote overdue':'Reply due in '+mins(15*60e3-age)):r.state==='quoted'?'Quote sent':'Booked'}</span></td><td>${due?`<button class="mini a" data-q="${k}">${r.est?'Confirm slot':'Send quote'}</button>`:''}</td></tr>`}).join(''):'<tr><td colspan="5" class="empty">No requests yet.</td></tr>')+'</tbody>';
+  const rv=db.revs;$('#revs').innerHTML=rv.length?rv.map(r=>`<div class="rcpt"><b>${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</b> · ${esc(r.name)} · ${esc(r.ref)}<br><small class="empty">${esc(r.t)} · ${esc(r.route)}</small></div>`).join(''):'<p class="empty">Ratings appear here after customers approve a job.</p>';
+  const openE=db.escs.filter(e=>e.state==='open').length,newR=db.reqs.filter(r=>r.state==='new').length;
+  $('#kpis').insertAdjacentHTML('beforeend',`<div class="panel kpi"><span>Manager callbacks open</span><b>${openE}</b></div><div class="panel kpi"><span>Quotes awaiting reply</span><b>${newR}</b></div><div class="panel kpi"><span>PREVIA leads</span><b>${db.reqs.filter(r=>r.previa).length}</b></div>`)}
+$('#escs').onclick=e=>{const c=e.target.closest('[data-call]'),v=e.target.closest('[data-cov]');
+  if(c){const x=db.escs[+c.dataset.call];x.state='closed';x.done='Customer called '+tnow();save();renderDash();return}
+  if(v){const x=db.escs[+v.dataset.cov];const b=db.bookings.find(r=>r.ref===x.ref);x.state='closed';x.done='Cover sent '+tnow();
+    if(b){const alt=freeCleaners(b.date,b.start,dur(b)).filter(c=>!b.cleaners.includes(c))[0]||b.cleaners[0];const old=b.cleaners[0];b.cleaners[0]=alt;b.missed=false;
+      b.log.push({t:tnow(),m:`${CN[alt].name} is on her way to cover for ${CN[old].name}, arriving in about 30 minutes. Same checklist and same price. ${CN[old].name} will be back for your next weekly visit.`})}
+    save();renderDash();checkUpdates()}};
+$('#reqs').onclick=e=>{const q=e.target.closest('[data-q]');if(!q)return;const r=db.reqs[+q.dataset.q];r.state=r.est?'booked':'quoted';save();renderDash();
+  bot(`<p><b>Update for ${esc(r.name)} (${esc(r.ref)})</b> · ${r.est?'Your '+esc(r.svc.toLowerCase())+' is confirmed. The technician will message you 30 minutes before arriving.':'Your quote is ready: tap to view the price and book a slot. Valid for 7 days.'}</p>`,null,'upd')};
+$('#simMiss').onclick=()=>{simulateMissed()};
+setInterval(()=>{if(!$('#viewD').hidden)renderDash()},30000);
+
+/* ---------- tabs, sync, start ---------- */
+function tab(d){$('#viewC').hidden=d;$('#viewD').hidden=!d;$('#tabC').setAttribute('aria-selected',!d);$('#tabD').setAttribute('aria-selected',d);if(d)renderDash();else checkUpdates()}
+$('#tabC').onclick=()=>tab(false);$('#tabD').onclick=()=>tab(true);
+window.addEventListener('storage',e=>{if(e.key===KEY){const s=load();if(s){db=s;renderDash();checkUpdates()}}});
+$('#compose').onsubmit=e=>{e.preventDefault();const v=$('#txt').value.trim();if(!v)return;$('#txt').value='';onText(v)};
+function greet(){bot("<p>Marhaba! I'm Noor, M&amp;H's assistant. I reply instantly, day or night. I can book a cleaning in a couple of minutes, show you exactly what's included, and let you choose your cleaner. I can also price AC, water tank and sofa jobs, take photo quotes for repairs, or get you a manager.</p><p>What do you need?</p>");greetChips()}
+db=load();if(!db){db=seed();save()}
+renderBox();greet();
+}
+</script>
+</body>
+</html>
