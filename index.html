@@ -115,6 +115,12 @@ th{color:var(--mute);font-weight:800}td.n{text-align:right;white-space:nowrap}
 .blk{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.scroll{overflow-x:auto}
 [hidden]{display:none!important}
 @media(max-width:600px){table{font-size:13px}.slots{grid-template-columns:repeat(2,minmax(0,1fr))}.sched{grid-template-columns:70px repeat(12,minmax(16px,1fr))}.sched .b{font-size:0}}
+.flash{animation:flash 2.4s ease-out 1;outline:3px solid var(--warn,#F5A623);outline-offset:2px;border-radius:10px}
+tr.flash td{background:#FFF4DD}
+@keyframes flash{0%,30%,60%{box-shadow:0 0 0 0 rgba(245,166,35,.9)}15%,45%{box-shadow:0 0 0 10px rgba(245,166,35,.25)}100%{box-shadow:0 0 0 0 rgba(245,166,35,0)}}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#0a2540;color:#fff;padding:12px 16px;border-radius:12px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:99;display:none;gap:12px;align-items:center;max-width:92vw}
+#toast.on{display:flex;animation:in .25s ease-out}
+#toast button{background:#F5A623;color:#0a2540;border:0;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -616,7 +622,7 @@ function simulateMissed(){db=load()||db;const t=ymd(today0());const pool=db.book
   const b=pool[0]||db.bookings.find(b=>b.status==='booked');if(!b)return;const nm=CN[b.cleaners[0]].name;
   b.missed=true;b.log.push({t:tnow(),m:`${nm} hasn't checked in yet. We're sorry. The M&H manager has been alerted and is arranging cover now. You'll hear from us within 15 minutes.`});
   newEsc({kind:`Missed check-in: ${nm} not on site 15 min after start (weekly customer)`,name:b.name,phone:b.phone,ref:b.ref,urgent:true,missed:true});save();
-  if(watch!==b.ref){watch=b.ref;seen[b.ref]=b.log.length-1;bot(`<p>(Demo: showing the message ${esc(b.name)} receives for ${esc(b.ref)}.)</p>`)}renderDash();checkUpdates()}
+  if(watch!==b.ref){watch=b.ref;seen[b.ref]=b.log.length-1;bot(`<p>(Demo: showing the message ${esc(b.name)} receives for ${esc(b.ref)}.)</p>`)}if($('#viewD').hidden)tab(true);else renderDash();lastDash=Date.now();checkUpdates();spot('#escs',db.escs[0].id);toast('Alert raised: '+nm+' has not checked in for '+b.name.replace(/\.$/,'')+'. Customer already informed.','View chat',()=>tab(false))}
 function mins(ms){const m=Math.floor(ms/60000);return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min'}
 function renderExtra(){
   $('#escs').innerHTML=db.escs.length?db.escs.map((e,k)=>{const age=Date.now()-e.created;const late=e.state==='open'&&age>30*60e3;
@@ -628,18 +634,25 @@ function renderExtra(){
   const openE=db.escs.filter(e=>e.state==='open').length,newR=db.reqs.filter(r=>r.state==='new').length;
   $('#kpis').insertAdjacentHTML('beforeend',`<div class="panel kpi"><span>Manager callbacks open</span><b>${openE}</b></div><div class="panel kpi"><span>Quotes awaiting reply</span><b>${newR}</b></div><div class="panel kpi"><span>PREVIA leads</span><b>${db.reqs.filter(r=>r.previa).length}</b></div>`)}
 $('#escs').onclick=e=>{const c=e.target.closest('[data-call]'),v=e.target.closest('[data-cov]');
-  if(c){const x=db.escs[+c.dataset.call];x.state='closed';x.done='Customer called '+tnow();save();renderDash();return}
+  if(c){const x=db.escs[+c.dataset.call];x.state='closed';x.done='Customer called '+tnow();save();renderDash();spot('#escs',x.id);toast('Callback logged for '+x.name.replace(/\.$/,'')+'.');return}
   if(v){const x=db.escs[+v.dataset.cov];const b=db.bookings.find(r=>r.ref===x.ref);x.state='closed';x.done='Cover sent '+tnow();
     if(b){const alt=freeCleaners(b.date,b.start,dur(b)).filter(c=>!b.cleaners.includes(c))[0]||b.cleaners[0];const old=b.cleaners[0];b.cleaners[0]=alt;b.missed=false;
       b.log.push({t:tnow(),m:`${CN[alt].name} is on her way to cover for ${CN[old].name}, arriving in about 30 minutes. Same checklist and same price. ${CN[old].name} will be back for your next weekly visit.`})}
-    save();renderDash();checkUpdates()}};
-$('#reqs').onclick=e=>{const q=e.target.closest('[data-q]');if(!q)return;const r=db.reqs[+q.dataset.q];r.state=r.est?'booked':'quoted';save();renderDash();
+    save();renderDash();checkUpdates();spot('#escs',x.id);toast('Cover cleaner sent. '+x.name.replace(/\.$/,'')+' has been told on WhatsApp.','View chat',()=>tab(false))}};
+$('#reqs').onclick=e=>{const q=e.target.closest('[data-q]');if(!q)return;const r=db.reqs[+q.dataset.q];r.state=r.est?'booked':'quoted';save();renderDash();spot('#reqs',r.ref);toast((r.est?'Booking confirmed for ':'Quote sent to ')+r.name.replace(/\.$/,'')+' ('+r.ref+').','View chat',()=>tab(false));
   bot(`<p><b>Update for ${esc(r.name)} (${esc(r.ref)})</b> · ${r.est?'Your '+esc(r.svc.toLowerCase())+' is confirmed. The technician will message you 30 minutes before arriving.':'Your quote is ready: tap to view the price and book a slot. Valid for 7 days.'}</p>`,null,'upd')};
 $('#simMiss').onclick=()=>{simulateMissed()};
 setInterval(()=>{if(!$('#viewD').hidden)renderDash()},30000);
 
 /* ---------- tabs, sync, start ---------- */
-function tab(d){$('#viewC').hidden=d;$('#viewD').hidden=!d;$('#tabC').setAttribute('aria-selected',!d);$('#tabD').setAttribute('aria-selected',d);if(d)renderDash();else checkUpdates()}
+
+let toastT=null,lastDash=Date.now();
+function toast(msg,btn,fn){const t=$('#toast'),b=$('#toastBtn');$('#toastMsg').textContent=msg;if(btn){b.textContent=btn;b.hidden=false;b.onclick=()=>{t.classList.remove('on');fn()}}else b.hidden=true;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),btn?7000:4000)}
+function spot(box,key){const c=$(box);if(!c)return;const items=[...c.querySelectorAll('.rcpt, tbody tr')];const el=items.find(x=>x.textContent.includes(key))||items[0];if(!el)return;
+  requestAnimationFrame(()=>{el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),2600)})}
+function spotNew(){const e=db.escs.find(x=>x.created>lastDash),r=db.reqs.filter(x=>x.created>lastDash).sort((a,b)=>b.created-a.created)[0];
+  if(e){spot('#escs',e.id);toast('New alert: '+e.kind.split(':')[0]+' from '+e.name)}else if(r){spot('#reqs',r.ref);toast('New request '+r.ref+' · '+r.svc)}}
+function tab(d){$('#viewC').hidden=d;$('#viewD').hidden=!d;$('#tabC').setAttribute('aria-selected',!d);$('#tabD').setAttribute('aria-selected',d);if(d){renderDash();spotNew();lastDash=Date.now()}else{lastDash=Date.now();checkUpdates()}}
 $('#tabC').onclick=()=>tab(false);$('#tabD').onclick=()=>tab(true);
 window.addEventListener('storage',e=>{if(e.key===KEY){const s=load();if(s){db=s;renderDash();checkUpdates()}}});
 $('#compose').onsubmit=e=>{e.preventDefault();const v=$('#txt').value.trim();if(!v)return;$('#txt').value='';onText(v)};
@@ -648,5 +661,6 @@ db=load();if(!db){db=seed();save()}
 renderBox();greet();
 }
 </script>
+<div id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button type="button" id="toastBtn" hidden></button></div>
 </body>
 </html>
