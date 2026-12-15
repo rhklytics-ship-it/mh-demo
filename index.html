@@ -151,19 +151,6 @@ tr.flash td{background:#FFF4DD}
     </div>
     <aside>
       <div class="panel box" id="box"></div>
-      <div class="panel how">
-        <h3>M&amp;H pain points this fixes</h3>
-        <p class="empty" style="margin:0 0 6px">From m-hservices.com and M&amp;H's Google reviews</p>
-        <ul>
-          <li><span class="pain">Weekly booking missed, then no reply for days</span> → recurring visits are locked in the cleaner's diary. If nobody checks in, the manager is alerted and the customer is told straight away.</li>
-          <li><span class="pain">Asked for a manager, heard nothing</span> → "Talk to a manager" opens a ticket with a 30-minute callback timer on the dashboard.</li>
-          <li><span class="pain">Customers ask for their cleaner by name</span> → they pick their cleaner, and she is locked to the booking.</li>
-          <li><span class="pain">Booking only by WhatsApp or phone, in working hours; many services "on quote"</span> → instant prices and bookings 24/7. Photo quote requests go straight to the team.</li>
-          <li><span class="pain">Unhappy reviews posted before M&amp;H can fix things</span> → after every job, happy customers are sent to Google. Unhappy ones reach the manager privately first.</li>
-          <li><span class="pain">PREVIA contracts are hard to promote</span> → the assistant offers PREVIA after every AC job.</li>
-          <li><b>Try:</b> type <b>track MH-20114</b>, tap <b>AC, water tank &amp; repairs</b>, or <b>Talk to a manager</b>. In the dashboard, press <b>Simulate missed visit</b>.</li>
-        </ul>
-      </div>
     </aside>
   </div>
 </section>
@@ -302,7 +289,7 @@ function seed(){
     [4,'grace',10,'regular',null,4,1,'weekly'],[5,'priya',9,'deep','v4'],[6,'fatou',8,'regular',null,3,1,'once'],[-3,'grace',9,'deep','2br']];
   const liveStart=Math.max(8,Math.min(15,new Date().getHours()-1));
   const clash=(c,date,st,d)=>s.bookings.some(b=>b.date===date&&b.cleaners.includes(c)&&st<b.start+dur(b)+1&&b.start<st+d+1);
-  jobs.forEach(([off,cl,st,svc,size,hrs,n,fq],i)=>{if(i===2)st=liveStart;const o={service:svc,size,hours:hrs,team:n||(size?SZ[size].team:1),mats:true,freq:fq||'once',addons:[]};
+  const skip=[0,3,4,7];jobs.forEach(([off,cl,st,svc,size,hrs,n,fq],i)=>{if(skip.includes(i))return;if(i===2)st=liveStart;const o={service:svc,size,hours:hrs,team:n||(size?SZ[size].team:1),mats:true,freq:fq||'once',addons:[]};
     const date=ymd(addDays(today0(),off)),d=dur(o);if(clash(cl,date,st,d))return;
     const team=[cl];
     s.bookings.push({ref:'MH-'+(20100+i*7),sample:true,created:Date.now()-86400e3*(3+i%4),name:names[i%names.length],phone:'+971 50 '+(3000000+i*5419).toString().slice(0,7),...o,area:AREAS[i%8],address:'Sample address',
